@@ -1,0 +1,1 @@
+// Helper animasi antarmuka.

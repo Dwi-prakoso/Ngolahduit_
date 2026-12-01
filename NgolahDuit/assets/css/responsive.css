@@ -1,0 +1,5 @@
+/* Penyesuaian layar kecil */
+@media (max-width: 640px) {
+  .main-content { padding: 1rem; }
+  .sidebar { gap: .6rem; }
+}
