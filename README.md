@@ -1,8 +1,8 @@
-# 💰 NgolahDuit
+#  NgolahDuit
 
 **NgolahDuit** adalah aplikasi manajemen keuangan pribadi berbasis web yang membantu pengguna mengatur pemasukan, pengeluaran, transaksi, paylater, dan wishlist dengan lebih mudah.
 
-## ✨ Fitur
+##  Fitur
 
 - 📊 Budgeting pemasukan dan pengeluaran
 - 💸 Catatan transaksi keuangan
@@ -11,7 +11,7 @@
 - ⚙️ Pengaturan akun dan preferensi
 - 📱 Tampilan responsif untuk berbagai perangkat
 
-## 🛠️ Teknologi
+##  Teknologi
 
 - PHP Native
 - HTML
@@ -36,7 +36,7 @@ NgolahDuit/
 └── settings.php     # Pengaturan aplikasi
 ```
 
-## 🚀 Cara Menjalankan
+##  Cara Menjalankan
 
 ### Persyaratan
 
@@ -67,7 +67,7 @@ NgolahDuit/
 
 > Sesuaikan nama folder pada URL jika folder project Anda berbeda.
 
-## 🤝 Pembagian Tugas Tim
+##  Pembagian Tugas Tim
 
 ### Frontend
 
@@ -108,7 +108,7 @@ NgolahDuit/
 5. Minta minimal satu anggota tim untuk melakukan review.
 6. Selesaikan konflik dan uji aplikasi sebelum melakukan merge.
 
-## 📌 Aturan Pengerjaan
+##  Aturan Pengerjaan
 
 - Kerjakan bagian sesuai tanggung jawab masing-masing.
 - Jangan mengubah file milik anggota lain tanpa koordinasi.
@@ -122,4 +122,4 @@ NgolahDuit/
 
 ## 📄 Lisensi
 
-Project ini dibuat untuk keperluan pembelajaran dan pengembangan aplikasi.
+Project ini dibuat untuk keperluan pembelajaran dan pengembangantugas akhir pemrograman web
