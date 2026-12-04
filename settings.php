@@ -4,6 +4,7 @@ $activePage = 'settings.php';
 require __DIR__ . '/includes/header.php';
 pageTop('Make it yours.', 'A little setup. A lot more clarity.');
 ?>
+<form id="settings-form" novalidate>
 <section class="settings-section">
     <h2>Profile</h2>
     <div class="form-row"><?php
@@ -24,26 +25,27 @@ pageTop('Make it yours.', 'A little setup. A lot more clarity.');
         Peringatan muncul saat available spending sama dengan atau di bawah batas ini. Safe money
         mengikuti persentase saldo lo.
     </p>
-    <?php previewButton('Save settings', 'check'); ?>
+    <button type="submit" class="neo-button">Save settings <?= icon('check',16) ?></button>
 </section>
+</form>
 <section class="settings-section">
     <div class="section-title">
         <h2>Kebutuhan rutin</h2>
-        <?php previewButton('Add'); ?>
+        <?php actionButton('Add'); ?>
     </div>
-    <p>Belum ada kebutuhan rutin. Tambah yang belum dibayar bulan ini.</p>
+    <div data-fixed-list><p>Belum ada kebutuhan rutin. Tambah yang belum dibayar bulan ini.</p></div>
 </section>
 <section class="settings-section">
     <h2>Your data. Your control.</h2>
-    <p>Pengelolaan data akan dihubungkan ke backend. Pada preview ini, input tidak disimpan.</p>
+    <p>Perubahan demo hanya ada di memori selama navigasi di tab ini. Muat ulang menghapusnya. Impor dan ekspor menunggu integrasi backend.</p>
     <div class="settings-actions"><?php
-    previewButton('Export JSON', 'download', 'outline');
-    previewButton('Import backup', 'upload', 'outline');
+    actionButton('Export JSON', 'download', 'outline');
+    actionButton('Import backup', 'upload', 'outline');
     ?></div>
 </section>
 <section class="settings-section">
     <h2>Danger zone</h2>
-    <p>Penghapusan data akan tersedia setelah backend terhubung.</p>
-    <?php previewButton('Reset all data', 'trash', 'destructive'); ?>
+    <p>Hapus semua data demo sementara. Aksi ini tidak menghapus data dari server.</p>
+    <?php actionButton('Reset all data', 'trash', 'destructive'); ?>
 </section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

@@ -41,8 +41,10 @@
             rel="stylesheet"
             href="assets/css/responsive.css"
         />
+        <link rel="stylesheet" href="assets/css/animations.css" />
+        <script type="module" src="assets/js/app.js"></script>
     </head>
-    <body>
+    <body data-page="<?= e(basename($_SERVER['SCRIPT_NAME'])) ?>">
         <a
             class="skip-link"
             href="#main-content"
@@ -55,10 +57,4 @@
             class="app-main"
             id="main-content"
         >
-            <div
-                class="preview-note"
-                role="note"
-            >
-                Preview tampilan · Data belum terhubung. Perubahan form tidak disimpan.
-            </div>
             <?php endif; ?>

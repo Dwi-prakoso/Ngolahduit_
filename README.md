@@ -1,12 +1,14 @@
 # NgolahDuit
 
-NgolahDuit adalah antarmuka pengelolaan keuangan pribadi berbasis PHP, HTML, dan CSS.
+NgolahDuit adalah antarmuka pengelolaan keuangan pribadi berbasis PHP, HTML, CSS, dan JavaScript.
 Halaman aplikasi mencakup ringkasan keuangan, pemasukan, pengeluaran, transaksi,
 cicilan PayLater, wishlist, serta pengaturan profil dan target keuangan.
 
-Versi saat ini berupa **preview frontend**. Navigasi antarhalaman sudah dapat digunakan,
-tetapi data belum terhubung ke backend. Angka `Rp0`, ringkasan, dan kondisi kosong
-merupakan contoh tampilan, bukan hasil perhitungan dari input pengguna.
+Versi saat ini berupa **demo frontend interaktif**, mengikuti tampilan dan alur UX repo
+[NgolahDuit asli](https://github.com/Dwi-prakoso/NgolahDuit). Data belum terhubung ke backend.
+Perubahan hanya berada di memori tab browser dan hilang saat reload, tab ditutup, atau
+halaman dibuka langsung di tab lain. Tidak memakai localStorage, sessionStorage, cookie,
+session PHP, atau database. Navigasi internal tanpa reload mempertahankan data demo.
 
 ## Halaman aplikasi
 
@@ -14,24 +16,31 @@ merupakan contoh tampilan, bukan hasil perhitungan dari input pengguna.
 | --- | --- | --- |
 | Dashboard | `index.php` | Saldo, target, ringkasan bulanan, transaksi terbaru, dan wishlist. |
 | Setup awal | `onboarding.php` | Tujuh bagian pengaturan awal keuangan dan profil. |
-| Income | `income.php` | Ringkasan bulanan dan kondisi daftar pemasukan kosong. |
-| Spending | `spending.php` | Ringkasan bulanan dan kondisi daftar pengeluaran kosong. |
-| Transactions | `transactions.php` | Kondisi daftar transaksi kosong dan contoh form transaksi. |
-| PayLater | `paylater.php` | Ringkasan cicilan belum dibayar dan kondisi daftar cicilan kosong. |
-| Wishlist | `wishlist.php` | Kondisi wishlist kosong dan tampilan pilihan prioritas. |
+| Income | `income.php` | Ringkasan bulanan, grafik sumber, dan transaksi pemasukan. |
+| Spending | `spending.php` | Ringkasan bulanan, grafik kategori, dan transaksi pengeluaran. |
+| Transactions | `transactions.php` | Pencarian, periode, tambah, edit, dan hapus transaksi demo. |
+| PayLater | `paylater.php` | Cicilan, konfirmasi pembayaran demo, dan sisa periode. |
+| Wishlist | `wishlist.php` | Filter prioritas, detail, dampak pembelian, dan konfirmasi. |
 | Settings | `settings.php` | Profil, target, safety net, kebutuhan rutin, dan kontrol data. |
 
-Setup awal menampilkan tujuh bagian dalam satu halaman. Tautan langkah, Back, dan Continue
-berpindah ke bagian terkait; belum ada proses setup yang menyimpan atau menghitung data.
+Setup awal berjalan dalam tujuh langkah dengan progress, Back/Continue, validasi input,
+target mingguan otomatis, daftar kebutuhan/cicilan, safety net, dan ringkasan demo.
 
 ## Status fungsi
 
-- Navigasi desktop dan mobile, tautan antarhalaman, serta tautan bagian setup dapat digunakan.
-- Input profil, nominal, tanggal, dan catatan dapat diisi untuk meninjau tampilan form.
-- Input tidak disimpan dan tidak memperbarui angka pada dashboard atau halaman lainnya.
-- Tombol tambah, simpan, ekspor, impor, reset data, dan filter prioritas dinonaktifkan.
-- Pencarian transaksi dan pilihan periode dinonaktifkan.
-- Belum ada login, database, API, penyimpanan browser, atau interaksi JavaScript.
+- Modal dengan fokus keyboard, tombol Escape, klik backdrop, dan pengembalian fokus.
+- Tambah/edit/hapus transaksi, wishlist, cicilan, dan kebutuhan rutin di memori.
+- Tab Income/Expense/PayLater serta peringatan pengeluaran dan konfirmasi pembelian.
+- Saldo, target, safe money, dan available spending dihitung untuk simulasi UX.
+- Pencarian transaksi, filter periode/prioritas, dan grafik kategori dari data demo.
+- Sidebar mobile, toast yang bisa ditutup, dan pengaturan profil/target demo.
+- Animasi tombol, halaman, modal, progress, grafik, dan angka; mendukung reduced motion.
+- Reload memulai demo kosong. Tidak ada penyimpanan permanen atau pembayaran sungguhan.
+- Impor/ekspor tetap dinonaktifkan; backend dan integrasi API belum dibuat.
+
+Perhitungan dan validasi di JavaScript hanya untuk demo. Backend nantinya harus menghitung
+ulang dan memvalidasi data sebelum menyimpan. `fetch()` pada navigasi hanya membaca halaman
+PHP untuk transisi tanpa reload; tidak mengirim form atau memanggil endpoint API.
 
 ## Menjalankan secara lokal
 
@@ -83,11 +92,24 @@ NgolahDuit/
 │   ├── footer.php             Footer dan penutup layout
 │   ├── ui.php                 Helper escaping, ikon SVG, tombol, dan field
 │   ├── transactions-page.php  Template bersama income, spending, dan transactions
-│   └── transaction-form.php   Contoh form transaksi
+│   ├── transaction-form.php   Template form transaksi
+│   ├── modal.php              Dialog bersama
+│   └── toast.php              Area notifikasi
 ├── assets/
 │   ├── css/
 │   │   ├── style.css          Gaya utama dan komponen
-│   │   └── responsive.css     Penyesuaian ukuran layar
+│   │   ├── responsive.css     Penyesuaian ukuran layar
+│   │   └── animations.css     Motion dan reduced motion
+│   ├── js/
+│   │   ├── app.js             Inisialisasi, render, dan aksi halaman
+│   │   ├── state.js           Data demo sementara di memori
+│   │   ├── forms.js           Editor dan validasi input
+│   │   ├── onboarding.js      Alur setup tujuh langkah
+│   │   ├── navigation.js      Navigasi halaman dan menu mobile
+│   │   ├── animations.js      Transisi dan perubahan angka
+│   │   ├── charts.js          Grafik kategori
+│   │   ├── modal.js           Fokus, buka/tutup, dan konfirmasi
+│   │   └── toast.js           Notifikasi
 │   └── images/
 │       └── money-wallet.png   Ilustrasi dompet dan favicon
 ├── .gitignore                 Pengecualian file lokal

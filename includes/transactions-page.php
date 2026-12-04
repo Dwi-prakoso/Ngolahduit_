@@ -47,30 +47,26 @@ pageTop(
 <div class="filter-bar">
     <input
         type="search"
-        aria-label="Cari transaksi, tersedia pada tahap interaksi"
+        aria-label="Cari transaksi"
+        data-search
         placeholder="Cari transaksi…"
-        disabled
     />
     <select
-        aria-label="Periode transaksi, tersedia pada tahap interaksi"
-        disabled
+        aria-label="Periode transaksi"
+        data-period
     >
-        <option>Bulan ini</option>
-        <option>Semua waktu</option>
+        <option value="current">Bulan ini</option>
+        <option value="all">Semua waktu</option>
     </select>
 </div>
+<div data-transaction-list data-type="<?= $isIncome ? 'income' : ($isExpense ? 'expense' : '') ?>">
 <?php emptyState(
     $isIncome ? 'No income yet.' : 'Nothing here yet.',
     $isIncome
         ? 'Begitu project masuk, catat di sini.'
         : 'Catat uang masuk atau keluar lewat tombol di atas.',
 ); ?>
-<?php if (!$isIncome && !$isExpense): ?>
-<section class="settings-section form-preview">
-    <div class="section-title">
-        <h2>Transaction form</h2>
-        <span class="muted caption">Preview komponen</span>
-    </div>
-    <?php require __DIR__ . '/transaction-form.php'; ?>
-</section>
+</div>
+<?php if ($isIncome || $isExpense): ?>
+<section class="dashboard-section"><div class="section-title"><h2><?= $isIncome ? 'Sources' : 'Spending by category' ?></h2></div><div data-chart="<?= $isIncome ? 'income' : 'expense' ?>"></div></section>
 <?php endif; ?>
