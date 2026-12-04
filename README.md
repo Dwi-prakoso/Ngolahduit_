@@ -25,6 +25,9 @@ session PHP, atau database. Navigasi internal tanpa reload mempertahankan data d
 
 Setup awal berjalan dalam tujuh langkah dengan progress, Back/Continue, validasi input,
 target mingguan otomatis, daftar kebutuhan/cicilan, safety net, dan ringkasan demo.
+Saat aplikasi dibuka, halaman onboarding tampil otomatis sebelum dashboard, termasuk
+jika pengguna membuka URL halaman lain langsung. Setelah setup selesai, navigasi aplikasi
+terbuka. Reload atau reset mengembalikan pengguna ke onboarding karena data belum disimpan.
 
 ## Status fungsi
 
@@ -111,7 +114,8 @@ NgolahDuit/
 │   │   ├── modal.js           Fokus, buka/tutup, dan konfirmasi
 │   │   └── toast.js           Notifikasi
 │   └── images/
-│       └── money-wallet.png   Ilustrasi dompet dan favicon
+│       ├── money-wallet.png   Ilustrasi dompet
+│       └── favicon.ico        Favicon dari repo asli
 ├── .gitignore                 Pengecualian file lokal
 └── README.md                  Panduan proyek
 ```

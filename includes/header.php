@@ -11,11 +11,11 @@
             name="description"
             content="NgolahDuit — kelola pemasukan, pengeluaran, cicilan, dan wishlist."
         />
-        <title><?= e($pageTitle ?? 'Dashboard') ?> · NgolahDuit</title>
+        <title>NgolahDuit</title>
         <link
             rel="icon"
-            type="image/png"
-            href="assets/images/money-wallet.png"
+            type="image/x-icon"
+            href="assets/images/favicon.ico"
         />
         <link
             rel="preconnect"

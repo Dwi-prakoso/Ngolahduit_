@@ -3,7 +3,7 @@ export const state = {
     transactions: [], wishlist: [], installments: [], fixed: [],
     profile: { name: '', status: 'Mahasiswa + Freelance', goal: '' },
     settings: { monthly: 0, weekly: 0, safe: 10, warning: 300000 },
-    opening: 0, setupDraft: {}, setupStep: 0,
+    opening: 0, setupDraft: {}, setupStep: 0, setupComplete: false,
 };
 export const money = value => `Rp${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(value)}`;
 export function today() {
@@ -37,4 +37,5 @@ export function reset() {
     state.profile = { name: '', status: 'Mahasiswa + Freelance', goal: '' };
     state.settings = { monthly: 0, weekly: 0, safe: 10, warning: 300000 };
     state.opening = 0; state.setupDraft = {}; state.setupStep = 0;
+    state.setupComplete = false;
 }

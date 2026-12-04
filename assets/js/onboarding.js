@@ -11,7 +11,6 @@ export function initSetup(render) {
     const welcome=main.querySelector('.welcome-stage');
     const steps=main.querySelector('.welcome-steps');
     const index=main.querySelector('.setup-index');
-    setup.querySelector('.preview-note').textContent='Mode demo · Input sementara di memori. Muat ulang menghapus perubahan.';
     const progress=document.createElement('div');progress.className='setup-progress';progress.setAttribute('role','progressbar');progress.setAttribute('aria-label','Kemajuan setup');progress.setAttribute('aria-valuemin','0');progress.setAttribute('aria-valuemax','7');
     progress.innerHTML='<span></span>'.repeat(7);index.before(progress);
     main.querySelectorAll('input,select').forEach(input=>{
@@ -74,6 +73,7 @@ export function initSetup(render) {
             e.preventDefault();capture();
             state.profile={name:state.setupDraft['setup-name'].trim(),status:state.setupDraft['setup-status'],goal:state.setupDraft['setup-goal-name']||''};
             state.opening=Number(state.setupDraft['opening-balance']);state.settings={monthly:Number(state.setupDraft['setup-monthly']),weekly:Number(state.setupDraft['setup-weekly']),safe:Number(state.setupDraft['setup-safe-percent']),warning:state.settings.warning};
+            state.setupComplete=true;
             render();navigate(link.href).then(ok=>{if(ok)toast('Setup demo selesai. Data belum tersimpan ke server.');});return;
         }
         const href=link.getAttribute('href');if(!href.startsWith('#'))return;

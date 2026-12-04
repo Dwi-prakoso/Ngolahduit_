@@ -78,10 +78,6 @@ require __DIR__ . '/includes/header.php';
         </div>
     </div>
     <div class="setup-main">
-        <p class="preview-note">
-            Preview tampilan · Tujuh langkah ditampilkan berurutan. Perpindahan langkah interaktif
-            dibuat pada tahap berikutnya.
-        </p>
         <nav
             class="setup-index"
             aria-label="Langkah setup"
