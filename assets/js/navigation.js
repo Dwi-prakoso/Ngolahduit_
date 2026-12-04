@@ -1,10 +1,17 @@
 import { reducedMotion } from './animations.js';
 import { toast } from './toast.js';
+import { state } from './state.js';
 let pending;
 let sequence = 0;
 let initialize;
 let menuController;
-export async function navigate(url, push = true) {
+export async function navigate(url, push = true, replace = false) {
+    // Match the original app shell: every app page requires completed setup.
+    const target = new URL(url, location.href);
+    if (!state.setupComplete && !target.pathname.endsWith('/onboarding.php')) {
+        url = new URL('onboarding.php', target).href;
+        replace = true;
+    }
     const id = ++sequence;
     pending?.abort(); pending = new AbortController();
     document.documentElement.classList.add('is-navigating');
@@ -17,11 +24,12 @@ export async function navigate(url, push = true) {
         if (id !== sequence) return;
         const update = () => {
             if(id!==sequence)return;
-            document.title = doc.title;
+            document.title = 'NgolahDuit';
             document.body.dataset.page = doc.body.dataset.page;
             document.body.className = '';
             document.body.replaceChildren(...Array.from(doc.body.childNodes).filter(n => n.nodeName !== 'SCRIPT'));
-            if (push) history.pushState({}, '', url);
+            if (replace) history.replaceState({}, '', url);
+            else if (push) history.pushState({}, '', url);
             initialize();
             window.scrollTo({top: 0, behavior:'instant'});
             const title = document.querySelector('main h1') || document.querySelector('main');
