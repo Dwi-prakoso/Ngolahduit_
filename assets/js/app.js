@@ -2,7 +2,7 @@ import { state, totals, month, today, uid, money, escape, reset, isPaid, financi
 import { number, enter } from './animations.js';
 import { initModal, confirm } from './modal.js';
 import { toast } from './toast.js';
-import { initNavigation, initMenu } from './navigation.js';
+import { initNavigation, initMenu, navigate } from './navigation.js';
 import { editor, validate, wishDetail } from './forms.js';
 import { chart } from './charts.js';
 import { initSetup } from './onboarding.js';
@@ -90,12 +90,16 @@ function render() {
 }
 function keyFor(kind) { return {transaction:'transactions',wishlist:'wishlist',fixed:'fixed',installment:'installments'}[kind]; }
 function init() {
+    if (!state.setupComplete && document.body.dataset.page !== 'onboarding.php') {
+        navigate(new URL('onboarding.php', location.href).href, true, true);
+        return;
+    }
     priority='All';
     initModal(); initMenu();
     document.body.addEventListener('click', e => {
         const action=e.target.closest('[data-action]');
         if(action){
-            if(action.dataset.action==='reset')confirm('Reset data demo?','Semua perubahan sementara di tab ini akan dihapus. Server tidak diubah.',()=>{reset();initSettings();render();toast('Data demo direset.');});
+            if(action.dataset.action==='reset')confirm('Reset data demo?','Semua perubahan sementara di tab ini akan dihapus. Server tidak diubah.',()=>{reset();navigate(new URL('onboarding.php',location.href).href,true,true);});
             else editor(action.dataset.action,null,render);
         }
         const edit=e.target.closest('[data-edit]');
