@@ -60,11 +60,20 @@ function brand()
         '</span>money tracker<span class="brand-dot">.</span></span>';
 }
 
-function previewButton($text, $symbol = 'plus', $variant = '')
+function actionButton($text, $symbol = 'plus', $variant = '')
 {
+    $actions = [
+        'Add transaction' => 'transaction', 'Add income' => 'income',
+        'Add expense' => 'expense', 'Add installment' => 'installment',
+        'Add wishlist' => 'wishlist', 'Add' => 'fixed',
+        'Add another' => 'fixed', 'Tambah cicilan' => 'installment',
+        'Save settings' => 'settings', 'Reset all data' => 'reset',
+    ];
+    $action = $actions[$text] ?? null;
     echo '<button type="button" class="neo-button ' .
         e($variant) .
-        '" disabled title="Tersedia pada tahap interaksi dan integrasi backend">' .
+        '" ' . ($action ? 'data-action="' . e($action) . '"' :
+            'disabled title="Tersedia setelah backend terhubung"') . '>' .
         icon($symbol, 16) .
         e($text) .
         '</button>';
@@ -78,7 +87,7 @@ function pageTop($title, $subtitle, $action = null)
         e($subtitle) .
         '</p></div><div class="page-top-right">';
     if ($action) {
-        previewButton($action);
+        actionButton($action);
     }
     echo '</div></header>';
 }

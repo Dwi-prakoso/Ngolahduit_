@@ -9,9 +9,11 @@ pageTop('Your PayLater.', 'Nggak ada kejutan. Semua kewajiban, kelihatan.', 'Add
     <h2>Rp0</h2>
     <p>0 cicilan aktif · Total cicilan aktif per bulan Rp0</p>
 </section>
+<div data-installment-list>
 <?php emptyState(
     'Clean slate.',
     'Belum ada cicilan aktif. Keep it that way, or catat kalau ada.',
     'card',
 ); ?>
+</div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

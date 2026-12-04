@@ -190,7 +190,7 @@ require __DIR__ . '/includes/header.php';
             field('Kebutuhan', 'fixed-name', 'text', 'Makan / transport / internet');
             field('Per bulan · Rupiah', 'fixed-amount', 'number', '200000');
             ?></div>
-            <?php previewButton('Add another', 'plus', 'outline'); ?>
+            <?php actionButton('Add another', 'plus', 'outline'); ?>
             <p class="info-note">
                 Boleh dilewati kalau belum ada. Kebutuhan yang sudah dibayar tidak dikurangi lagi.
             </p>
@@ -246,7 +246,7 @@ require __DIR__ . '/includes/header.php';
             field('Sisa bulan', 'installment-months', 'number', '3');
             field('Jatuh tempo berikutnya', 'installment-due', 'date');
             ?></div>
-            <?php previewButton('Tambah cicilan', 'plus', 'outline'); ?>
+            <?php actionButton('Tambah cicilan', 'plus', 'outline'); ?>
             <div class="setup-footer">
                 <a
                     href="#setup-fixed"

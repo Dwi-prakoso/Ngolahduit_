@@ -52,6 +52,7 @@ $navItems = [
     </div>
 </aside>
 <header class="mobile-header">
+    <button type="button" class="icon-control" data-open-menu aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-menu">☰</button>
     <a
         href="index.php"
         class="brand-link"
@@ -66,6 +67,14 @@ $navItems = [
         <?= icon('settings', 18) ?>
     </a>
 </header>
+<dialog id="mobile-menu" class="mobile-menu" aria-label="Navigasi utama">
+    <div class="section-title"><h2>Menu</h2><button type="button" class="neo-plain" data-close-menu aria-label="Tutup menu">×</button></div>
+    <nav aria-label="Semua halaman">
+        <?php foreach ($navItems as [$url, $label, $symbol]): ?>
+        <a href="<?= e($url) ?>" class="nav-link <?= ($activePage ?? '') === $url ? 'active' : '' ?>" <?= ($activePage ?? '') === $url ? 'aria-current="page"' : '' ?>><?= icon($symbol,19) ?><?= e($label) ?></a>
+        <?php endforeach; ?>
+    </nav>
+</dialog>
 <nav
     class="mobile-nav"
     aria-label="Menu mobile"
