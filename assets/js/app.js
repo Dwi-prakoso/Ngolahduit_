@@ -6,6 +6,7 @@ import { initNavigation, initMenu, navigate } from './navigation.js';
 import { editor, validate, wishDetail } from './forms.js';
 import { chart } from './charts.js';
 import { initSetup } from './onboarding.js';
+import { account } from './account.js';
 
 const $ = selector => document.querySelector(selector);
 const empty = (title, copy) => `<div class="empty-state"><h3>${escape(title)}</h3><p>${escape(copy)}</p></div>`;
@@ -90,16 +91,31 @@ function render() {
 }
 function keyFor(kind) { return {transaction:'transactions',wishlist:'wishlist',fixed:'fixed',installment:'installments'}[kind]; }
 function init() {
+    if (state.setupComplete && document.body.dataset.page === 'onboarding.php') {
+        return navigate(new URL('index.php', location.href).href, true, true);
+    }
     if (!state.setupComplete && document.body.dataset.page !== 'onboarding.php') {
-        navigate(new URL('onboarding.php', location.href).href, true, true);
-        return;
+        return navigate(new URL('onboarding.php', location.href).href, true, true);
     }
     priority='All';
     initModal(); initMenu();
     document.body.addEventListener('click', e => {
         const action=e.target.closest('[data-action]');
         if(action){
-            if(action.dataset.action==='reset')confirm('Reset data demo?','Semua perubahan sementara di tab ini akan dihapus. Server tidak diubah.',()=>{reset();navigate(new URL('onboarding.php',location.href).href,true,true);});
+            if (action.dataset.action === 'reset') {
+                confirm('Reset seluruh data?',
+                    'Profil, transaksi, wishlist, dan kewajiban di database akan direset.',
+                    async () => {
+                        try {
+                            await account.resetAccount();
+                            reset();
+                            await navigate(new URL('onboarding.php', location.href).href, true, true);
+                            toast('Data berhasil direset.');
+                        } catch (error) {
+                            toast(error.message);
+                        }
+                    });
+            }
             else editor(action.dataset.action,null,render);
         }
         const edit=e.target.closest('[data-edit]');
@@ -123,7 +139,68 @@ function initSettings() {
     const values={name:state.profile.name,status:state.profile.status,goal:state.profile.goal,'monthly-target':state.settings.monthly,'weekly-target':state.settings.weekly,'safe-percent':state.settings.safe,'warning-threshold':state.settings.warning};
     for(const [name,value]of Object.entries(values)){const input=form.elements.namedItem(name);input.value=value;if(!['goal','status'].includes(name))input.required=true;if(input.type==='number')input.max=name==='safe-percent'?'100':'999999999999';}
     if(form.dataset.bound)return;form.dataset.bound='true';
-    form.addEventListener('submit',e=>{e.preventDefault();if(!validate(form))return;const values=Object.fromEntries(new FormData(form));state.profile={name:values.name.trim(),status:values.status,goal:values.goal.trim()};state.settings={monthly:Number(values['monthly-target']),weekly:Number(values['weekly-target']),safe:Number(values['safe-percent']),warning:Number(values['warning-threshold'])};render();toast('Pengaturan demo diterapkan. Muat ulang akan menghapus perubahan.');});
+    const saveStatus = document.createElement('p');
+    saveStatus.className = 'info-note';
+    saveStatus.setAttribute('role', 'status');
+    saveStatus.hidden = true;
+    form.append(saveStatus);
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const button = form.querySelector('[type="submit"]');
+        if (button.disabled || !validate(form)) return;
+        button.disabled = true;
+        saveStatus.hidden = false;
+        saveStatus.textContent = 'Menyimpan pengaturan…';
+        try {
+            await account.saveSettings(Object.fromEntries(new FormData(form)));
+            render();
+            saveStatus.textContent = 'Pengaturan berhasil disimpan.';
+            toast('Pengaturan berhasil disimpan.');
+        } catch (error) {
+            saveStatus.textContent = error.message;
+        } finally {
+            button.disabled = false;
+        }
+    });
 }
-initNavigation(init);
-init();
+
+async function start() {
+    const main = $('main');
+    const loading = document.createElement('section');
+    loading.className = main.className || 'setup-main';
+    loading.setAttribute('role', 'status');
+    loading.setAttribute('aria-live', 'polite');
+    const heading = document.createElement('h1');
+    heading.textContent = 'Memuat data…';
+    const message = document.createElement('p');
+    message.textContent = 'Mengambil profil dan catatan dari server.';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'neo-button';
+    retry.textContent = 'Coba lagi';
+    retry.hidden = true;
+    loading.append(heading, message, retry);
+    main.hidden = true;
+    main.before(loading);
+
+    async function load() {
+        retry.disabled = true;
+        heading.textContent = 'Memuat data…';
+        try {
+            await account.load();
+            initNavigation(init);
+            await init();
+            main.hidden = false;
+            loading.remove();
+        } catch (error) {
+            heading.textContent = 'Data belum bisa dimuat';
+            message.textContent = error.message + ' Pastikan database sudah diimpor dan MySQL aktif.';
+            retry.hidden = false;
+            retry.disabled = false;
+        }
+    }
+    retry.addEventListener('click', load);
+    await load();
+}
+
+start();

@@ -37,7 +37,10 @@ pageTop('Make it yours.', 'A little setup. A lot more clarity.');
 </section>
 <section class="settings-section">
     <h2>Your data. Your control.</h2>
-    <p>Perubahan demo hanya ada di memori selama navigasi di tab ini. Muat ulang menghapusnya. Impor dan ekspor menunggu integrasi backend.</p>
+    <p>
+        Profil dan pengaturan disimpan ke database. Editor transaksi, wishlist, dan kewajiban
+        masih berupa demo sementara. Impor dan ekspor belum tersedia.
+    </p>
     <div class="settings-actions"><?php
     actionButton('Export JSON', 'download', 'outline');
     actionButton('Import backup', 'upload', 'outline');
@@ -45,7 +48,10 @@ pageTop('Make it yours.', 'A little setup. A lot more clarity.');
 </section>
 <section class="settings-section">
     <h2>Danger zone</h2>
-    <p>Hapus semua data demo sementara. Aksi ini tidak menghapus data dari server.</p>
+    <p>
+        Reset menghapus catatan keuangan dan mengembalikan profil di database ke kondisi awal.
+        Aksi ini hanya dijalankan setelah konfirmasi.
+    </p>
     <?php actionButton('Reset all data', 'trash', 'destructive'); ?>
 </section>
 <?php require __DIR__ . '/includes/footer.php'; ?>

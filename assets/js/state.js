@@ -1,4 +1,4 @@
-// Disposable UI state. A page reload starts a new demo; nothing is persisted.
+// Display state loaded from the PHP API. Editors still use local demo changes.
 export const state = {
     transactions: [], wishlist: [], installments: [], fixed: [],
     profile: { name: '', status: 'Mahasiswa + Freelance', goal: '' },

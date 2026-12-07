@@ -45,7 +45,7 @@ require __DIR__ . '/includes/header.php';
             Start Setup
         </a>
         <div class="welcome-note">
-            <?= icon('shield', 15) ?> Preview setup · Belum menyimpan data.
+            <?= icon('shield', 15) ?> Setup disimpan setelah lo selesai.
         </div>
         <div
             class="sticker sticker-heart"
