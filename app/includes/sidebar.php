@@ -22,7 +22,7 @@ $navItems = [
     >
         <?php foreach ($navItems as [$url, $label, $symbol]): ?>
         <a
-            href="<?= e($url) ?>"
+            href="<?= e(pageUrl($url)) ?>"
             class="nav-link <?= ($activePage ?? '') === $url ? 'active' : '' ?>"
             <?= ($activePage ?? '') === $url ? 'aria-current="page"' : '' ?>
         >
@@ -36,7 +36,7 @@ $navItems = [
             <p>Uang lo nggak harus banyak. Yang penting, lo tahu arahnya.</p>
         </div>
         <a
-            href="settings.php"
+            href="<?= e(pageUrl('settings')) ?>"
             class="profile-mini"
         >
             <span class="avatar">?</span>
@@ -57,7 +57,7 @@ $navItems = [
         <?php brand(); ?>
     </a>
     <a
-        href="settings.php"
+        href="<?= e(pageUrl('settings')) ?>"
         class="avatar"
         aria-label="Pengaturan profil"
     >
@@ -68,7 +68,7 @@ $navItems = [
     <div class="section-title"><h2>Menu</h2><button type="button" class="neo-plain" data-close-menu aria-label="Tutup menu">×</button></div>
     <nav aria-label="Semua halaman">
         <?php foreach ($navItems as [$url, $label, $symbol]): ?>
-        <a href="<?= e($url) ?>" class="nav-link <?= ($activePage ?? '') === $url ? 'active' : '' ?>" <?= ($activePage ?? '') === $url ? 'aria-current="page"' : '' ?>><?= icon($symbol,19) ?><?= e($label) ?></a>
+        <a href="<?= e(pageUrl($url)) ?>" class="nav-link <?= ($activePage ?? '') === $url ? 'active' : '' ?>" <?= ($activePage ?? '') === $url ? 'aria-current="page"' : '' ?>><?= icon($symbol,19) ?><?= e($label) ?></a>
         <?php endforeach; ?>
     </nav>
 </dialog>
@@ -83,7 +83,7 @@ $navItems = [
         as [$url, $label, $symbol]
     ): ?>
     <a
-        href="<?= e($url) ?>"
+        href="<?= e(pageUrl($url)) ?>"
         class="nav-link <?= ($activePage ?? '') === $url ? 'active' : '' ?>"
         <?= ($activePage ?? '') === $url ? 'aria-current="page"' : '' ?>
     >

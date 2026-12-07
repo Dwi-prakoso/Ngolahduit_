@@ -1,15 +1,15 @@
 import {
     state, totals, month, money, escape, reset, isPaid, financialStatus,
     syncExpenseWarning,
-} from './state.js';
-import { number, enter } from './animations.js';
-import { initModal, confirm } from './modal.js';
-import { toast } from './toast.js';
-import { initNavigation, initMenu, navigate } from './navigation.js';
-import { editor, validate, wishDetail, savedMessage } from './forms.js';
-import { chart } from './charts.js';
-import { initSetup } from './onboarding.js';
-import { account } from './account.js';
+} from './core/state.js';
+import { number, enter } from './components/animations.js';
+import { initModal, confirm } from './components/modal.js';
+import { toast } from './components/toast.js';
+import { initNavigation, initMenu, navigate, pageUrl } from './core/navigation.js';
+import { editor, validate, wishDetail, savedMessage } from './components/forms.js';
+import { chart } from './components/charts.js';
+import { initSetup } from './pages/onboarding.js';
+import { account } from './core/account.js';
 
 const $ = selector => document.querySelector(selector);
 const empty = (title, copy) => `<div class="empty-state"><h3>${escape(title)}</h3><p>${escape(copy)}</p></div>`;
@@ -124,10 +124,10 @@ function render() {
 function keyFor(kind) { return {transaction:'transactions',wishlist:'wishlist',fixed:'fixed',installment:'installments'}[kind]; }
 function init() {
     if (state.setupComplete && document.body.dataset.page === 'onboarding.php') {
-        return navigate(new URL('index.php', location.href).href, true, true);
+        return navigate(pageUrl('dashboard'), true, true);
     }
     if (!state.setupComplete && document.body.dataset.page !== 'onboarding.php') {
-        return navigate(new URL('onboarding.php', location.href).href, true, true);
+        return navigate(pageUrl('onboarding'), true, true);
     }
     pageController?.abort();
     pageController = new AbortController();
@@ -143,7 +143,7 @@ function init() {
                         try {
                             await account.resetAccount();
                             reset();
-                            await navigate(new URL('onboarding.php', location.href).href, true, true);
+                            await navigate(pageUrl('onboarding'), true, true);
                             toast('Data berhasil direset.');
                         } catch (error) {
                             toast(error.message);

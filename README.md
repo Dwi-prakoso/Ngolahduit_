@@ -11,20 +11,21 @@ Saat dibuka, aplikasi membaca seluruh data tampilan dari database.
 Tambah, edit, dan hapus catatan dikirim ke endpoint backend. Tampilan diperbarui setelah
 server mengonfirmasi penyimpanan; data tetap tersedia setelah reload. Kategori pilihan
 dibaca dari tabel `categories`. Memilih kategori transaksi tidak membuat kategori baru.
-Tidak menggunakan localStorage atau sessionStorage untuk menggantikan database.
+Data keuangan tetap berasal dari database. sessionStorage hanya mengingat konfirmasi
+peringatan pengeluaran selama sesi tab, bukan menyimpan catatan keuangan.
 
 ## Halaman aplikasi
 
 | Halaman | File | Isi tampilan |
 | --- | --- | --- |
-| Dashboard | `index.php` | Saldo, target, ringkasan bulanan, transaksi terbaru, dan wishlist. |
-| Setup awal | `onboarding.php` | Tujuh bagian pengaturan awal keuangan dan profil. |
-| Income | `income.php` | Ringkasan bulanan, grafik sumber, dan transaksi pemasukan. |
-| Spending | `spending.php` | Ringkasan bulanan, grafik kategori, dan transaksi pengeluaran. |
-| Transactions | `transactions.php` | Pencarian, periode, tambah, edit, dan hapus transaksi. |
-| PayLater | `paylater.php` | Cicilan, pencatatan pembayaran, dan sisa periode. |
-| Wishlist | `wishlist.php` | Filter prioritas, detail, dampak pembelian, dan konfirmasi. |
-| Settings | `settings.php` | Profil, target, safety net, kebutuhan rutin, dan kontrol data. |
+| Dashboard | `app/pages/dashboard.php` | Saldo, target, ringkasan bulanan, transaksi terbaru, dan wishlist. |
+| Setup awal | `app/pages/onboarding.php` | Tujuh bagian pengaturan awal keuangan dan profil. |
+| Income | `app/pages/income.php` | Ringkasan bulanan, grafik sumber, dan transaksi pemasukan. |
+| Spending | `app/pages/spending.php` | Ringkasan bulanan, grafik kategori, dan transaksi pengeluaran. |
+| Transactions | `app/pages/transactions.php` | Pencarian, periode, tambah, edit, dan hapus transaksi. |
+| PayLater | `app/pages/paylater.php` | Cicilan, pencatatan pembayaran, dan sisa periode. |
+| Wishlist | `app/pages/wishlist.php` | Filter prioritas, detail, dampak pembelian, dan konfirmasi. |
+| Settings | `app/pages/settings.php` | Profil, target, safety net, kebutuhan rutin, dan kontrol data. |
 
 Setup awal berjalan dalam tujuh langkah dengan progress, Back/Continue, validasi input,
 target mingguan otomatis, daftar kebutuhan/cicilan, safety net, dan ringkasan sebelum simpan.
@@ -52,10 +53,10 @@ atau pemisahan akun pengguna pada frontend.
 - Reset data memakai endpoint backend setelah pengguna mengonfirmasi penghapusan.
 - Pembayaran cicilan dan pembelian wishlist memakai endpoint khusus yang juga mencatat
   pengeluaran. Aplikasi hanya melakukan pencatatan; tidak ada transfer uang sungguhan.
-- Impor/ekspor tetap dinonaktifkan.
+- Impor/ekspor belum tersedia.
 
 Perhitungan di JavaScript digunakan untuk tampilan. Validasi penyimpanan setup dan
-pengaturan maupun catatan keuangan dilakukan kembali oleh backend. `assets/js/account.js`
+pengaturan maupun catatan keuangan dilakukan kembali oleh backend. `public/assets/js/core/account.js`
 memetakan respons API ke data tampilan dan menangani timeout serta kesalahan validasi.
 Form tidak ditutup jika penyimpanan ditolak. Tombol dikunci selama request berlangsung.
 Jika penyimpanan sukses tetapi pembacaan ulang gagal, aplikasi meminta pemuatan ulang
@@ -86,11 +87,11 @@ Composer, Node.js, instalasi paket, atau proses build.
 Jalankan perintah berikut dari folder proyek:
 
 ```sh
-php -S 127.0.0.1:8080
+php -S 127.0.0.1:8080 -t public
 ```
 
 Buka [Dashboard](http://127.0.0.1:8080) atau
-[Setup awal](http://127.0.0.1:8080/onboarding.php) di browser.
+[Setup awal](http://127.0.0.1:8080/index.php?page=onboarding) di browser.
 Tekan `Ctrl+C` pada terminal untuk menghentikan server.
 
 ### Dengan XAMPP di Windows
@@ -98,7 +99,7 @@ Tekan `Ctrl+C` pada terminal untuk menghentikan server.
 Jika PHP belum tersedia melalui perintah `php`, jalankan dari PowerShell di folder proyek:
 
 ```powershell
-& 'C:\xampp\php\php.exe' -S 127.0.0.1:8080
+& 'C:\xampp\php\php.exe' -S 127.0.0.1:8080 -t public
 ```
 
 Sesuaikan lokasi `php.exe` dengan instalasi XAMPP, lalu buka
@@ -106,51 +107,55 @@ Sesuaikan lokasi `php.exe` dengan instalasi XAMPP, lalu buka
 
 Untuk memakai Apache XAMPP, letakkan folder proyek di `htdocs`, aktifkan Apache,
 pastikan MySQL juga aktif,
-lalu buka [NgolahDuit](http://localhost/NgolahDuit/).
-Alamat tersebut mengasumsikan nama folder `NgolahDuit` dan port HTTP bawaan.
+lalu buka [NgolahDuit](http://localhost/ngolahduit/public/).
+Alamat tersebut mengasumsikan nama folder `ngolahduit` dan port HTTP bawaan.
+Alamat lama `http://localhost/ngolahduit/` dialihkan oleh `index.php` di root.
+Halaman memakai `index.php?page=income` dan nama halaman lain yang terdaftar di
+`routes/web.php`, sehingga tidak memerlukan `.htaccess` atau URL rewrite.
+
+Untuk virtual host atau hosting, arahkan DocumentRoot langsung ke folder `public/`
+agar folder aplikasi, konfigurasi, dan database berada di luar root browser.
+`api.php` di root dipertahankan untuk kompatibilitas; frontend memakai `public/api.php`.
+Keduanya memanggil `routes/api.php` yang sama. Bookmark langsung ke halaman lama seperti
+`income.php` perlu diganti menjadi `public/index.php?page=income`.
 
 ## Struktur proyek
 
 ```text
 NgolahDuit/
-├── index.php                  Dashboard
-├── onboarding.php             Setup awal
-├── income.php                 Halaman pemasukan
-├── spending.php               Halaman pengeluaran
-├── transactions.php           Halaman transaksi
-├── paylater.php               Halaman cicilan
-├── wishlist.php               Halaman wishlist
-├── settings.php               Halaman pengaturan
-├── includes/
-│   ├── header.php             Metadata, font, stylesheet, dan pembuka layout
-│   ├── sidebar.php            Navigasi desktop dan mobile
-│   ├── footer.php             Footer dan penutup layout
-│   ├── ui.php                 Helper escaping, ikon SVG, tombol, dan field
-│   ├── transactions-page.php  Template bersama income, spending, dan transactions
-│   ├── transaction-form.php   Template form transaksi
-│   ├── modal.php              Dialog bersama
-│   └── toast.php              Area notifikasi
-├── assets/
-│   ├── css/
-│   │   ├── style.css          Gaya utama dan komponen
-│   │   ├── responsive.css     Penyesuaian ukuran layar
-│   │   └── animations.css     Motion dan reduced motion
-│   ├── js/
-│   │   ├── app.js             Inisialisasi, render, dan aksi halaman
-│   │   ├── state.js           Data tampilan yang dimuat dari API
-│   │   ├── account.js         Integrasi seluruh catatan keuangan dengan API
-│   │   ├── forms.js           Editor dan validasi input
-│   │   ├── onboarding.js      Alur setup tujuh langkah
-│   │   ├── navigation.js      Navigasi halaman dan menu mobile
-│   │   ├── animations.js      Transisi dan perubahan angka
-│   │   ├── charts.js          Grafik kategori
-│   │   ├── modal.js           Fokus, buka/tutup, dan konfirmasi
-│   │   └── toast.js           Notifikasi
-│   └── images/
-│       ├── money-wallet.png   Ilustrasi dompet
-│       └── favicon.svg        Favicon dompet NgolahDuit
-├── .gitignore                 Pengecualian file lokal
-└── README.md                  Panduan proyek
+├── public/                     Root browser dan aset publik
+│   ├── index.php               Pintu masuk halaman
+│   ├── api.php                 Pintu masuk API yang sudah tersedia
+│   └── assets/
+│       ├── css/                Style, responsive, dan animasi
+│       ├── images/             Ilustrasi dan favicon
+│       └── js/
+│           ├── app.js          Inisialisasi dan render aplikasi
+│           ├── core/           account.js, state.js, navigation.js
+│           ├── components/     forms.js, modal.js, toast.js, charts.js, animations.js
+│           └── pages/          onboarding.js
+├── app/
+│   ├── pages/                  Dashboard, onboarding, income, spending,
+│   │                           transactions, paylater, wishlist, dan settings
+│   └── includes/               Header, sidebar, footer, helper UI, dan template bersama
+├── server/                     Backend yang sudah tersedia
+│   ├── controllers/
+│   ├── services/
+│   ├── repositories/
+│   └── helpers/
+├── routes/
+│   ├── web.php                 Daftar halaman yang boleh ditampilkan
+│   └── api.php                 Routing API yang sudah tersedia
+├── config/
+│   └── database.php            Koneksi database
+├── database/
+│   ├── schema.sql              Struktur database yang sudah tersedia
+│   └── seed.sql                Data awal yang sudah tersedia
+├── index.php                   Pengalihan alamat XAMPP lama ke public/
+├── api.php                     Kompatibilitas endpoint API lama
+├── .env.example
+├── .gitignore
+└── README.md
 ```
 
 ## Tampilan

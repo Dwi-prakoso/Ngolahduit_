@@ -1,15 +1,21 @@
-import { reducedMotion } from './animations.js';
-import { toast } from './toast.js';
+import { reducedMotion } from '../components/animations.js';
+import { toast } from '../components/toast.js';
 import { state } from './state.js';
 let pending;
 let sequence = 0;
 let initialize;
 let menuController;
+export function pageUrl(page) {
+    const name = page.replace(/\.php$/, '');
+    const url = new URL('index.php', location.href);
+    if (!['index', 'dashboard'].includes(name)) url.searchParams.set('page', name);
+    return url.href;
+}
 export async function navigate(url, push = true, replace = false) {
     // Match the original app shell: every app page requires completed setup.
     const target = new URL(url, location.href);
-    if (!state.setupComplete && !target.pathname.endsWith('/onboarding.php')) {
-        url = new URL('onboarding.php', target).href;
+    if (!state.setupComplete && target.searchParams.get('page') !== 'onboarding') {
+        url = pageUrl('onboarding');
         replace = true;
     }
     const id = ++sequence;
@@ -42,9 +48,9 @@ export async function navigate(url, push = true, replace = false) {
         return true;
     } catch (error) {
         if (error.name !== 'AbortError') {
-            toast('Halaman belum bisa dimuat. Coba lagi. Data demo tetap di memori.');
+            toast('Halaman belum bisa dimuat. Coba lagi.');
             // A failed history traversal must keep URL and visible page in agreement.
-            if (!push) history.replaceState({}, '', document.body.dataset.page);
+            if (!push) history.replaceState({}, '', pageUrl(document.body.dataset.page));
         }
         return false;
     } finally {
@@ -61,7 +67,8 @@ export function initNavigation(init) {
         const link = e.target.closest('a[href]');
         if (!link || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target || link.hasAttribute('download')) return;
         const url = new URL(link.href);
-        if (url.origin !== location.origin || !url.pathname.endsWith('.php') || url.hash) return;
+        if (url.origin !== location.origin || !url.pathname.endsWith('/index.php')
+            || url.hash) return;
         e.preventDefault();
         if (url.href === location.href) return;
         navigate(url.href);

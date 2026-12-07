@@ -3,7 +3,7 @@ import { state, today } from './state.js';
 // Translate the existing PHP API contract into the frontend's display state.
 // All updates happen after a successful response; no SQL or browser storage is used.
 export function createAccountData(target, options = {}) {
-    const endpoint = options.endpoint || new URL('../../api.php', import.meta.url);
+    const endpoint = options.endpoint || new URL('../../../api.php', import.meta.url);
     const send = options.fetch || globalThis.fetch.bind(globalThis);
     const timeout = options.timeout ?? 15000;
 

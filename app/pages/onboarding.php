@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'Setup awal';
 $standalone = true;
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 ?>
 <header class="welcome-header">
     <a
@@ -335,4 +335,4 @@ require __DIR__ . '/includes/header.php';
         </section>
     </div>
 </main>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

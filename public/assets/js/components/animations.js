@@ -1,4 +1,4 @@
-import { money } from './state.js';
+import { money } from '../core/state.js';
 const frames = new WeakMap();
 export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function number(element, value) {

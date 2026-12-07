@@ -1,9 +1,9 @@
-import { state, uid, money, today } from './state.js';
-import { validate } from './forms.js';
-import { enter } from './animations.js';
-import { navigate } from './navigation.js';
-import { toast } from './toast.js';
-import { account } from './account.js';
+import { state, uid, money, today } from '../core/state.js';
+import { validate } from '../components/forms.js';
+import { enter } from '../components/animations.js';
+import { navigate } from '../core/navigation.js';
+import { toast } from '../components/toast.js';
+import { account } from '../core/account.js';
 
 export function initSetup(render) {
     const main=document.querySelector('#main-content');

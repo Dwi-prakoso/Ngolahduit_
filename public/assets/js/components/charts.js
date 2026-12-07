@@ -1,4 +1,4 @@
-import { escape, money } from './state.js';
+import { escape, money } from '../core/state.js';
 export function chart(host, transactions) {
     const grouped = new Map();
     transactions.forEach(t => grouped.set(t.category, (grouped.get(t.category) || 0) + t.amount));
