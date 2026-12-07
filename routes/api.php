@@ -7,6 +7,7 @@ require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/server/controllers/OnboardingController.php';
 require_once dirname(__DIR__) . '/server/controllers/SettingsController.php';
 require_once dirname(__DIR__) . '/server/controllers/CategoryController.php';
+require_once dirname(__DIR__) . '/server/controllers/TransactionController.php';
 
 registerGlobalErrorHandler();
 
@@ -84,6 +85,42 @@ if ($path === '/categories') {
 if (preg_match('#^/categories/(\d+)$#', $path, $matches) === 1) {
     requireMethod('DELETE');
     (new CategoryController($pdo))->destroy((int) $matches[1]);
+}
+
+if ($path === '/transactions') {
+    $controller = new TransactionController($pdo);
+    if ($method === 'GET') {
+        $controller->index();
+    }
+    if ($method === 'POST') {
+        $controller->store();
+    }
+    requireMethod('GET', 'POST');
+}
+
+if (preg_match('#^/transactions/(\d+)$#', $path, $matches) === 1) {
+    $id = (int) $matches[1];
+    $controller = new TransactionController($pdo);
+    if ($method === 'GET') {
+        $controller->show($id);
+    }
+    if ($method === 'PUT' || $method === 'PATCH') {
+        $controller->update($id);
+    }
+    if ($method === 'DELETE') {
+        $controller->destroy($id);
+    }
+    requireMethod('GET', 'PUT', 'PATCH', 'DELETE');
+}
+
+if ($path === '/summary') {
+    requireMethod('GET');
+    (new TransactionController($pdo))->summary();
+}
+
+if ($path === '/charts') {
+    requireMethod('GET');
+    (new TransactionController($pdo))->charts();
 }
 
 jsonError('Endpoint tidak ditemukan.', 404);
