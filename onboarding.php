@@ -45,7 +45,7 @@ require __DIR__ . '/includes/header.php';
             Start Setup
         </a>
         <div class="welcome-note">
-            <?= icon('shield', 15) ?> Preview setup · Belum menyimpan data.
+            <?= icon('shield', 15) ?> Setup disimpan setelah lo selesai.
         </div>
         <div
             class="sticker sticker-heart"
@@ -266,6 +266,12 @@ require __DIR__ . '/includes/header.php';
             <h2>Keep a little safety net.</h2>
             <p class="setup-subtitle">Ini buffer lo. Bukan uang yang harus langsung dipakai.</p>
             <?php field('Safe money · persen', 'setup-safe-percent', 'number', '10'); ?>
+            <?php field('Warning threshold · Rupiah', 'setup-warning-threshold', 'number', 'Contoh: 100000'); ?>
+            <p class="info-note" id="setup-warning-help">
+                Tentukan batas minimum Available to spend lo. Pop-up muncul pada pengeluaran
+                pertama saat dana di bawah batas ini, dan saat mulai negatif.
+                Bisa diubah nanti di Settings.
+            </p>
             <div class="setup-summary neo-card">
                 <span class="eyebrow">YOUR SAFETY NET</span>
                 <h3>Rp0</h3>
@@ -300,6 +306,7 @@ require __DIR__ . '/includes/header.php';
                         'Monthly target',
                         'PayLater / bulan',
                         'Safe money',
+                        'Warning threshold',
                         'Available to spend',
                     ]
                     as $label

@@ -3,6 +3,7 @@ import { validate } from './forms.js';
 import { enter } from './animations.js';
 import { navigate } from './navigation.js';
 import { toast } from './toast.js';
+import { account } from './account.js';
 
 export function initSetup(render) {
     const main=document.querySelector('#main-content');
@@ -16,7 +17,10 @@ export function initSetup(render) {
     main.querySelectorAll('input,select').forEach(input=>{
         if(input.type==='radio')return;
         if(input.id in state.setupDraft)input.value=state.setupDraft[input.id];
-        if(['setup-name','opening-balance','setup-monthly','setup-weekly','setup-safe-percent'].includes(input.id))input.required=true;
+        if (['setup-name', 'opening-balance', 'setup-monthly', 'setup-weekly',
+            'setup-safe-percent', 'setup-warning-threshold'].includes(input.id)) {
+            input.required = true;
+        }
         if(input.type==='number')input.max=input.id==='setup-safe-percent'?'100':input.id==='installment-months'?'120':'999999999999';
     });
     const radio=main.querySelector(`input[name="has-paylater"][value="${state.setupDraft.hasPaylater || 'no'}"]`);radio.checked=true;
@@ -28,6 +32,8 @@ export function initSetup(render) {
     };
     main.querySelector('#setup-name').maxLength=35;
     main.querySelector('#setup-safe-percent').value ||= '10';
+    main.querySelector('#setup-warning-threshold')
+        .setAttribute('aria-describedby', 'setup-warning-help');
     main.querySelector('#installment-months').value ||= '3';
     main.querySelector('#installment-months').min='1';
     main.querySelector('#installment-due').value ||= today();
@@ -40,8 +46,25 @@ export function initSetup(render) {
         panels.forEach((panel,i)=>panel.hidden=i+1!==step);
         index.querySelectorAll('a').forEach((a,i)=>{a.setAttribute('aria-disabled',String(i+1>step));a.toggleAttribute('aria-current',i+1===step);});
         progress.setAttribute('aria-valuenow',String(step));progress.querySelectorAll('span').forEach((s,i)=>s.classList.toggle('done',i<step));
-        if(step===6){const value=Number(state.setupDraft['opening-balance']||0)*Number(state.setupDraft['setup-safe-percent']||0)/100;panels[5].querySelector('h3').textContent=money(value);panels[5].querySelector('.setup-summary p').textContent='Preview dari saldo awal demo.';}
-        if(step===7){const opening=Number(state.setupDraft['opening-balance']||0);const installment=state.installments.reduce((sum,i)=>sum+i.amount,0);const fixed=state.fixed.reduce((sum,i)=>sum+i.amount,0);const safe=Number(state.setupDraft['setup-safe-percent']||0);const values=[money(opening),money(Number(state.setupDraft['setup-monthly']||0)),money(installment),`${safe}%`,money(opening-installment-fixed-opening*safe/100)];panels[6].querySelectorAll('.summary-line strong').forEach((e,i)=>e.textContent=values[i]);panels[6].querySelector('h2').textContent=`You're set, ${state.setupDraft['setup-name']}!`;panels[6].querySelector('.info-note').textContent='Ringkasan demo. Belum disimpan ke server.';}
+        if(step===6){const value=Number(state.setupDraft['opening-balance']||0)*Number(state.setupDraft['setup-safe-percent']||0)/100;panels[5].querySelector('h3').textContent=money(value);panels[5].querySelector('.setup-summary p').textContent='Perkiraan dana aman dari saldo awal.';}
+        if (step === 7) {
+            const opening = Number(state.setupDraft['opening-balance'] || 0);
+            const installment = state.installments.reduce((sum, row) => sum + row.amount, 0);
+            const fixed = state.fixed.reduce((sum, row) => sum + row.amount, 0);
+            const safe = Number(state.setupDraft['setup-safe-percent'] || 0);
+            const values = [
+                money(opening), money(Number(state.setupDraft['setup-monthly'] || 0)),
+                money(installment), `${safe}%`,
+                money(Number(state.setupDraft['setup-warning-threshold'])),
+                money(opening - installment - fixed - opening * safe / 100),
+            ];
+            panels[6].querySelectorAll('.summary-line strong')
+                .forEach((element, i) => element.textContent = values[i]);
+            panels[6].querySelector('h2').textContent =
+                `You're set, ${state.setupDraft['setup-name']}!`;
+            panels[6].querySelector('.info-note').textContent =
+                'Periksa ringkasan, lalu klik Lihat Dashboard untuk menyimpan setup.';
+        }
         const visible=step?panels[step-1]:welcome;enter(visible);
         const heading=visible.querySelector('h1,h2');heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
     };
@@ -58,7 +81,14 @@ export function initSetup(render) {
         if(isPay){item.months=Number(main.querySelector('#installment-months').value);item.due=main.querySelector('#installment-due').value;}
         state[isFixed?'fixed':'installments'].push(item);name.value='';amount.value='';capture();render();return true;
     }
-    main.addEventListener('click',e=>{
+    const saveStatus = document.createElement('p');
+    saveStatus.className = 'info-note';
+    saveStatus.setAttribute('role', 'status');
+    saveStatus.setAttribute('aria-live', 'polite');
+    saveStatus.hidden = true;
+    panels[6].querySelector('.setup-footer').before(saveStatus);
+    let saving = false;
+    main.addEventListener('click',async e=>{
         const action=e.target.closest('[data-action]');
         if(action&&['fixed','installment'].includes(action.dataset.action)){
             e.preventDefault();e.stopPropagation();const panel=action.closest('.setup-panel');
@@ -70,11 +100,41 @@ export function initSetup(render) {
         const safe=e.target.closest('[data-safe]');if(safe){main.querySelector('#setup-safe-percent').value=safe.dataset.safe;capture();show(6);return;}
         const link=e.target.closest('a[href]');if(!link)return;
         if(link.closest('.setup-panel')&&link.getAttribute('href')==='index.php'){
-            e.preventDefault();capture();
-            state.profile={name:state.setupDraft['setup-name'].trim(),status:state.setupDraft['setup-status'],goal:state.setupDraft['setup-goal-name']||''};
-            state.opening=Number(state.setupDraft['opening-balance']);state.settings={monthly:Number(state.setupDraft['setup-monthly']),weekly:Number(state.setupDraft['setup-weekly']),safe:Number(state.setupDraft['setup-safe-percent']),warning:state.settings.warning};
-            state.setupComplete=true;
-            render();navigate(link.href).then(ok=>{if(ok)toast('Setup demo selesai. Data belum tersimpan ke server.');});return;
+            e.preventDefault();
+            if (saving) return;
+            capture();
+            saving = true;
+            const originalText = link.textContent;
+            link.textContent = 'Menyimpan…';
+            link.setAttribute('aria-disabled', 'true');
+            main.setAttribute('aria-busy', 'true');
+            main.querySelectorAll('a, button, input, select').forEach(control => {
+                control.setAttribute('inert', '');
+            });
+            saveStatus.textContent = 'Menyimpan setup ke database…';
+            saveStatus.hidden = false;
+            try {
+                if (state.setupComplete) await account.load();
+                else await account.completeSetup();
+                render();
+                const opened = await navigate(link.href);
+                if (!opened) throw new Error('Data tersimpan, tetapi dashboard belum bisa dibuka.');
+                toast('Setup berhasil disimpan.');
+            } catch (error) {
+                const fields = Object.values(error.fields || {}).filter(v => typeof v === 'string');
+                const prefix = state.setupComplete ? 'Data sudah tersimpan. ' : '';
+                saveStatus.textContent = prefix + error.message + (fields.length
+                    ? ' ' + fields.join(' ') : ' Klik lagi untuk mencoba kembali.');
+            } finally {
+                saving = false;
+                link.textContent = originalText;
+                link.removeAttribute('aria-disabled');
+                main.removeAttribute('aria-busy');
+                main.querySelectorAll('[inert]').forEach(control => {
+                    control.removeAttribute('inert');
+                });
+            }
+            return;
         }
         const href=link.getAttribute('href');if(!href.startsWith('#'))return;
         const target=href==='#main-content'?0:panels.findIndex(p=>`#${p.id}`===href)+1;

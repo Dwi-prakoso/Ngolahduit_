@@ -130,7 +130,7 @@ function statusField($id = 'status')
         e($id) .
         '">Status</label><select id="' .
         e($id) .
-        '" name="status"><option>Mahasiswa + Freelance</option>' .
-        '<option>Mahasiswa</option><option>Freelancer</option><option>Lainnya</option>' .
+        '" name="status"><option>Mahasiswa</option>' .
+        '<option>Mahasiswa + Freelance</option><option>Freelancer</option><option>Lainnya</option>' .
         '</select></div>';
 }

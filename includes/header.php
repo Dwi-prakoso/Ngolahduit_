@@ -1,4 +1,14 @@
-<?php require_once __DIR__ . '/ui.php'; ?>
+<?php
+require_once __DIR__ . '/ui.php';
+
+// Version the complete module graph, so a refresh cannot mix old and new state code.
+$frontendImports = [];
+foreach (glob(__DIR__ . '/../assets/js/*.js') as $frontendFile) {
+    $modulePath = './assets/js/' . basename($frontendFile);
+    $moduleVersion = substr(hash_file('sha256', $frontendFile), 0, 12);
+    $frontendImports[$modulePath] = $modulePath . '?v=' . $moduleVersion;
+}
+?>
 <!doctype html>
 <html lang="id">
     <head>
@@ -14,8 +24,11 @@
         <title>NgolahDuit</title>
         <link
             rel="icon"
-            type="image/x-icon"
-            href="assets/images/favicon.ico"
+            type="image/svg+xml"
+            sizes="any"
+            href="assets/images/favicon.svg?v=<?= substr(
+                hash_file('sha256', __DIR__ . '/../assets/images/favicon.svg'), 0, 12,
+            ) ?>"
         />
         <link
             rel="preconnect"
@@ -35,14 +48,22 @@
         />
         <link
             rel="stylesheet"
-            href="assets/css/style.css"
+            href="assets/css/style.css?v=<?= substr(
+                hash_file('sha256', __DIR__ . '/../assets/css/style.css'), 0, 12,
+            ) ?>"
         />
         <link
             rel="stylesheet"
             href="assets/css/responsive.css"
         />
         <link rel="stylesheet" href="assets/css/animations.css" />
-        <script type="module" src="assets/js/app.js"></script>
+        <script type="importmap">
+            <?= json_encode(
+                ['imports' => $frontendImports],
+                JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP,
+            ) ?>
+        </script>
+        <script type="module" src="<?= e($frontendImports['./assets/js/app.js']) ?>"></script>
     </head>
     <body data-page="<?= e(basename($_SERVER['SCRIPT_NAME'])) ?>">
         <a
