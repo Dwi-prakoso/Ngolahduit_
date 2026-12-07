@@ -8,6 +8,8 @@ require_once dirname(__DIR__) . '/server/controllers/OnboardingController.php';
 require_once dirname(__DIR__) . '/server/controllers/SettingsController.php';
 require_once dirname(__DIR__) . '/server/controllers/CategoryController.php';
 require_once dirname(__DIR__) . '/server/controllers/TransactionController.php';
+require_once dirname(__DIR__) . '/server/controllers/InstallmentController.php';
+require_once dirname(__DIR__) . '/server/controllers/WishlistController.php';
 
 registerGlobalErrorHandler();
 
@@ -121,6 +123,68 @@ if ($path === '/summary') {
 if ($path === '/charts') {
     requireMethod('GET');
     (new TransactionController($pdo))->charts();
+}
+
+if ($path === '/installments') {
+    $controller = new InstallmentController($pdo);
+    if ($method === 'GET') {
+        $controller->index();
+    }
+    if ($method === 'POST') {
+        $controller->store();
+    }
+    requireMethod('GET', 'POST');
+}
+
+if (preg_match('#^/installments/(\d+)/pay$#', $path, $matches) === 1) {
+    requireMethod('POST');
+    (new InstallmentController($pdo))->pay((int) $matches[1]);
+}
+
+if (preg_match('#^/installments/(\d+)$#', $path, $matches) === 1) {
+    $id = (int) $matches[1];
+    $controller = new InstallmentController($pdo);
+    if ($method === 'GET') {
+        $controller->show($id);
+    }
+    if ($method === 'PUT' || $method === 'PATCH') {
+        $controller->update($id);
+    }
+    if ($method === 'DELETE') {
+        $controller->destroy($id);
+    }
+    requireMethod('GET', 'PUT', 'PATCH', 'DELETE');
+}
+
+if ($path === '/wishlists') {
+    $controller = new WishlistController($pdo);
+    if ($method === 'GET') {
+        $controller->index();
+    }
+    if ($method === 'POST') {
+        $controller->store();
+    }
+    requireMethod('GET', 'POST');
+}
+
+if (preg_match('#^/wishlists/(\d+)/purchase$#', $path, $matches) === 1) {
+    requireMethod('POST');
+    (new WishlistController($pdo))->purchase((int) $matches[1]);
+}
+
+if (preg_match('#^/wishlists/(\d+)$#', $path, $matches) === 1) {
+    $id = (int) $matches[1];
+    $controller = new WishlistController($pdo);
+    if ($method === 'GET') {
+        $controller->show($id);
+    }
+    if ($method === 'PUT' || $method === 'PATCH') {
+        $controller->update($id);
+    }
+    if ($method === 'DELETE') {
+        $controller->destroy($id);
+    }
+    requireMethod('GET', 'PUT', 'PATCH', 'DELETE');
 }
 
 jsonError('Endpoint tidak ditemukan.', 404);
