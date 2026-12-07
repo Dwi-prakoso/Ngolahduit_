@@ -4,12 +4,13 @@ NgolahDuit adalah antarmuka pengelolaan keuangan pribadi berbasis PHP, HTML, CSS
 Halaman aplikasi mencakup ringkasan keuangan, pemasukan, pengeluaran, transaksi,
 cicilan PayLater, wishlist, serta pengaturan profil dan target keuangan.
 
-Versi saat ini memiliki frontend interaktif dan API PHP/MySQL. Setup awal, profil, dan
-pengaturan sudah terhubung ke API. Saat dibuka, aplikasi membaca profil, status setup,
-transaksi, kebutuhan rutin, cicilan, dan wishlist dari database.
+Versi saat ini memiliki frontend interaktif dan API PHP/MySQL. Setup awal, profil,
+pengaturan, transaksi, kebutuhan rutin, cicilan, dan wishlist sudah terhubung ke API.
+Saat dibuka, aplikasi membaca seluruh data tampilan dari database.
 
-Editor transaksi, wishlist, dan kewajiban di frontend masih menggunakan perubahan demo
-di memori tab. Perubahan dari editor tersebut hilang saat reload dan belum dikirim ke API.
+Tambah, edit, dan hapus catatan dikirim ke endpoint backend. Tampilan diperbarui setelah
+server mengonfirmasi penyimpanan; data tetap tersedia setelah reload. Kategori pilihan
+dibaca dari tabel `categories`. Memilih kategori transaksi tidak membuat kategori baru.
 Tidak menggunakan localStorage atau sessionStorage untuk menggantikan database.
 
 ## Halaman aplikasi
@@ -20,8 +21,8 @@ Tidak menggunakan localStorage atau sessionStorage untuk menggantikan database.
 | Setup awal | `onboarding.php` | Tujuh bagian pengaturan awal keuangan dan profil. |
 | Income | `income.php` | Ringkasan bulanan, grafik sumber, dan transaksi pemasukan. |
 | Spending | `spending.php` | Ringkasan bulanan, grafik kategori, dan transaksi pengeluaran. |
-| Transactions | `transactions.php` | Pencarian, periode, tambah, edit, dan hapus transaksi demo. |
-| PayLater | `paylater.php` | Cicilan, konfirmasi pembayaran demo, dan sisa periode. |
+| Transactions | `transactions.php` | Pencarian, periode, tambah, edit, dan hapus transaksi. |
+| PayLater | `paylater.php` | Cicilan, pencatatan pembayaran, dan sisa periode. |
 | Wishlist | `wishlist.php` | Filter prioritas, detail, dampak pembelian, dan konfirmasi. |
 | Settings | `settings.php` | Profil, target, safety net, kebutuhan rutin, dan kontrol data. |
 
@@ -41,20 +42,25 @@ atau pemisahan akun pengguna pada frontend.
 ## Status fungsi
 
 - Modal dengan fokus keyboard, tombol Escape, klik backdrop, dan pengembalian fokus.
-- Tambah/edit/hapus transaksi, wishlist, cicilan, dan kebutuhan rutin di memori.
+- Tambah/edit/hapus transaksi, wishlist, cicilan, dan kebutuhan rutin melalui API.
 - Tab Income/Expense/PayLater serta peringatan pengeluaran dan konfirmasi pembelian.
 - Saldo, target, safe money, dan available spending dihitung untuk simulasi UX.
-- Pencarian transaksi, filter periode/prioritas, dan grafik kategori dari data demo.
+- Pencarian transaksi, filter periode/prioritas, dan grafik kategori dari data tersimpan.
 - Sidebar mobile, toast yang bisa ditutup, dan pengaturan profil/target tersimpan.
 - Animasi tombol, halaman, modal, progress, grafik, dan angka; mendukung reduced motion.
 - Setup awal, profil, dan pengaturan tersimpan melalui API PHP/MySQL.
 - Reset data memakai endpoint backend setelah pengguna mengonfirmasi penghapusan.
-- Editor transaksi/wishlist/kewajiban masih berupa demo; tidak ada pembayaran sungguhan.
+- Pembayaran cicilan dan pembelian wishlist memakai endpoint khusus yang juga mencatat
+  pengeluaran. Aplikasi hanya melakukan pencatatan; tidak ada transfer uang sungguhan.
 - Impor/ekspor tetap dinonaktifkan.
 
 Perhitungan di JavaScript digunakan untuk tampilan. Validasi penyimpanan setup dan
-pengaturan dilakukan kembali oleh backend. `assets/js/account.js` memetakan respons API
-ke data tampilan dan menangani timeout, respons tidak valid, serta kesalahan validasi.
+pengaturan maupun catatan keuangan dilakukan kembali oleh backend. `assets/js/account.js`
+memetakan respons API ke data tampilan dan menangani timeout serta kesalahan validasi.
+Form tidak ditutup jika penyimpanan ditolak. Tombol dikunci selama request berlangsung.
+Jika penyimpanan sukses tetapi pembacaan ulang gagal, aplikasi meminta pemuatan ulang
+data tanpa mengirim operasi simpan yang sama lagi. Koneksi terputus saat menulis meminta
+reload sebelum mencoba lagi karena status penyimpanan belum dapat dipastikan.
 Jika data awal gagal dimuat, aplikasi menampilkan tombol **Coba lagi** dan tidak beralih
 diam-diam ke data demo kosong.
 
@@ -131,8 +137,8 @@ NgolahDuit/
 │   │   └── animations.css     Motion dan reduced motion
 │   ├── js/
 │   │   ├── app.js             Inisialisasi, render, dan aksi halaman
-│   │   ├── state.js           Data tampilan dan perubahan editor demo di memori
-│   │   ├── account.js         Integrasi setup, profil, dan pengaturan dengan API
+│   │   ├── state.js           Data tampilan yang dimuat dari API
+│   │   ├── account.js         Integrasi seluruh catatan keuangan dengan API
 │   │   ├── forms.js           Editor dan validasi input
 │   │   ├── onboarding.js      Alur setup tujuh langkah
 │   │   ├── navigation.js      Navigasi halaman dan menu mobile
@@ -142,7 +148,7 @@ NgolahDuit/
 │   │   └── toast.js           Notifikasi
 │   └── images/
 │       ├── money-wallet.png   Ilustrasi dompet
-│       └── favicon.ico        Favicon dari repo asli
+│       └── favicon.svg        Favicon dompet NgolahDuit
 ├── .gitignore                 Pengecualian file lokal
 └── README.md                  Panduan proyek
 ```

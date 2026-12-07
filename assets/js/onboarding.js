@@ -17,7 +17,10 @@ export function initSetup(render) {
     main.querySelectorAll('input,select').forEach(input=>{
         if(input.type==='radio')return;
         if(input.id in state.setupDraft)input.value=state.setupDraft[input.id];
-        if(['setup-name','opening-balance','setup-monthly','setup-weekly','setup-safe-percent'].includes(input.id))input.required=true;
+        if (['setup-name', 'opening-balance', 'setup-monthly', 'setup-weekly',
+            'setup-safe-percent', 'setup-warning-threshold'].includes(input.id)) {
+            input.required = true;
+        }
         if(input.type==='number')input.max=input.id==='setup-safe-percent'?'100':input.id==='installment-months'?'120':'999999999999';
     });
     const radio=main.querySelector(`input[name="has-paylater"][value="${state.setupDraft.hasPaylater || 'no'}"]`);radio.checked=true;
@@ -29,6 +32,8 @@ export function initSetup(render) {
     };
     main.querySelector('#setup-name').maxLength=35;
     main.querySelector('#setup-safe-percent').value ||= '10';
+    main.querySelector('#setup-warning-threshold')
+        .setAttribute('aria-describedby', 'setup-warning-help');
     main.querySelector('#installment-months').value ||= '3';
     main.querySelector('#installment-months').min='1';
     main.querySelector('#installment-due').value ||= today();
@@ -42,7 +47,24 @@ export function initSetup(render) {
         index.querySelectorAll('a').forEach((a,i)=>{a.setAttribute('aria-disabled',String(i+1>step));a.toggleAttribute('aria-current',i+1===step);});
         progress.setAttribute('aria-valuenow',String(step));progress.querySelectorAll('span').forEach((s,i)=>s.classList.toggle('done',i<step));
         if(step===6){const value=Number(state.setupDraft['opening-balance']||0)*Number(state.setupDraft['setup-safe-percent']||0)/100;panels[5].querySelector('h3').textContent=money(value);panels[5].querySelector('.setup-summary p').textContent='Perkiraan dana aman dari saldo awal.';}
-        if(step===7){const opening=Number(state.setupDraft['opening-balance']||0);const installment=state.installments.reduce((sum,i)=>sum+i.amount,0);const fixed=state.fixed.reduce((sum,i)=>sum+i.amount,0);const safe=Number(state.setupDraft['setup-safe-percent']||0);const values=[money(opening),money(Number(state.setupDraft['setup-monthly']||0)),money(installment),`${safe}%`,money(opening-installment-fixed-opening*safe/100)];panels[6].querySelectorAll('.summary-line strong').forEach((e,i)=>e.textContent=values[i]);panels[6].querySelector('h2').textContent=`You're set, ${state.setupDraft['setup-name']}!`;panels[6].querySelector('.info-note').textContent='Periksa ringkasan, lalu klik Lihat Dashboard untuk menyimpan setup.';}
+        if (step === 7) {
+            const opening = Number(state.setupDraft['opening-balance'] || 0);
+            const installment = state.installments.reduce((sum, row) => sum + row.amount, 0);
+            const fixed = state.fixed.reduce((sum, row) => sum + row.amount, 0);
+            const safe = Number(state.setupDraft['setup-safe-percent'] || 0);
+            const values = [
+                money(opening), money(Number(state.setupDraft['setup-monthly'] || 0)),
+                money(installment), `${safe}%`,
+                money(Number(state.setupDraft['setup-warning-threshold'])),
+                money(opening - installment - fixed - opening * safe / 100),
+            ];
+            panels[6].querySelectorAll('.summary-line strong')
+                .forEach((element, i) => element.textContent = values[i]);
+            panels[6].querySelector('h2').textContent =
+                `You're set, ${state.setupDraft['setup-name']}!`;
+            panels[6].querySelector('.info-note').textContent =
+                'Periksa ringkasan, lalu klik Lihat Dashboard untuk menyimpan setup.';
+        }
         const visible=step?panels[step-1]:welcome;enter(visible);
         const heading=visible.querySelector('h1,h2');heading.tabIndex=-1;heading.focus({preventScroll:true});window.scrollTo({top:0,behavior:'instant'});
     };

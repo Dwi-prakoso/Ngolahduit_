@@ -36,17 +36,6 @@ pageTop('Make it yours.', 'A little setup. A lot more clarity.');
     <div data-fixed-list><p>Belum ada kebutuhan rutin. Tambah yang belum dibayar bulan ini.</p></div>
 </section>
 <section class="settings-section">
-    <h2>Your data. Your control.</h2>
-    <p>
-        Profil dan pengaturan disimpan ke database. Editor transaksi, wishlist, dan kewajiban
-        masih berupa demo sementara. Impor dan ekspor belum tersedia.
-    </p>
-    <div class="settings-actions"><?php
-    actionButton('Export JSON', 'download', 'outline');
-    actionButton('Import backup', 'upload', 'outline');
-    ?></div>
-</section>
-<section class="settings-section">
     <h2>Danger zone</h2>
     <p>
         Reset menghapus catatan keuangan dan mengembalikan profil di database ke kondisi awal.

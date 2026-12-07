@@ -24,8 +24,11 @@ foreach (glob(__DIR__ . '/../assets/js/*.js') as $frontendFile) {
         <title>NgolahDuit</title>
         <link
             rel="icon"
-            type="image/x-icon"
-            href="assets/images/favicon.ico"
+            type="image/svg+xml"
+            sizes="any"
+            href="assets/images/favicon.svg?v=<?= substr(
+                hash_file('sha256', __DIR__ . '/../assets/images/favicon.svg'), 0, 12,
+            ) ?>"
         />
         <link
             rel="preconnect"
@@ -45,7 +48,9 @@ foreach (glob(__DIR__ . '/../assets/js/*.js') as $frontendFile) {
         />
         <link
             rel="stylesheet"
-            href="assets/css/style.css"
+            href="assets/css/style.css?v=<?= substr(
+                hash_file('sha256', __DIR__ . '/../assets/css/style.css'), 0, 12,
+            ) ?>"
         />
         <link
             rel="stylesheet"

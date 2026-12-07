@@ -32,11 +32,8 @@ $navItems = [
     </nav>
     <div class="sidebar-bottom">
         <div class="sidebar-tip">
-            <?= icon('shield', 23) ?>
-            <strong>Small steps. Big peace.</strong>
-            Uang lo nggak harus banyak.
-            <br />
-            Yang penting, lo tahu arahnya.
+            <strong><?= icon('shield', 18) ?> Small steps. Big peace.</strong>
+            <p>Uang lo nggak harus banyak. Yang penting, lo tahu arahnya.</p>
         </div>
         <a
             href="settings.php"

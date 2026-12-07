@@ -1,4 +1,4 @@
-import { state } from './state.js';
+import { state, today } from './state.js';
 
 // Translate the existing PHP API contract into the frontend's display state.
 // All updates happen after a successful response; no SQL or browser storage is used.
@@ -40,10 +40,18 @@ export function createAccountData(target, options = {}) {
             return payload.data;
         } catch (error) {
             if (error.name === 'AbortError') {
-                throw new Error('Server terlalu lama merespons. Periksa MySQL dan coba lagi.');
+                const failure = new Error(method === 'GET'
+                    ? 'Server terlalu lama merespons. Periksa MySQL dan coba lagi.'
+                    : 'Waktu tunggu habis. Muat ulang untuk memastikan apakah data tersimpan.');
+                failure.uncertain = method !== 'GET';
+                throw failure;
             }
             if (error instanceof TypeError) {
-                throw new Error('Server tidak dapat dihubungi. Periksa Apache dan MySQL.');
+                const failure = new Error(method === 'GET'
+                    ? 'Server tidak dapat dihubungi. Periksa Apache dan MySQL.'
+                    : 'Koneksi terputus saat menyimpan. Muat ulang sebelum mencoba lagi.');
+                failure.uncertain = method !== 'GET';
+                throw failure;
             }
             throw error;
         } finally {
@@ -78,13 +86,16 @@ export function createAccountData(target, options = {}) {
         .map(row => ({ ...row, id: `fixed:${row.id}`, amount: Number(row.amount) }));
 
     async function load() {
-        const [setup, transactions, installments, wishlist] = await Promise.all([
+        const [setup, transactions, installments, wishlist, categories] = await Promise.all([
             request('/onboarding'),
             request('/transactions'),
             request('/installments'),
             request('/wishlists'),
+            request('/categories'),
         ]);
         const next = {
+            syncError: '',
+            categories: list(categories, 'kategori'),
             ...profileState(setup?.profile),
             fixed: fixedRows(setup.fixed_expenses),
             transactions: list(transactions, 'transaksi').map(row => ({
@@ -113,6 +124,15 @@ export function createAccountData(target, options = {}) {
 
     async function completeSetup() {
         const draft = target.setupDraft;
+        const warning = draft['setup-warning-threshold'];
+        if (warning === undefined || String(warning).trim() === ''
+            || !Number.isSafeInteger(Number(warning)) || Number(warning) < 0
+            || Number(warning) > 999999999999) {
+            throw new Error('Isi Warning threshold dengan angka bulat minimal 0.');
+        }
+        // The onboarding endpoint keeps the existing threshold. Save it first through
+        // Settings so setup is only marked complete after this preference is stored.
+        await request('/settings', 'PUT', { warning_threshold: Number(warning) });
         const saved = await request('/onboarding', 'POST', {
             name: (draft['setup-name'] || '').trim(),
             status: draft['setup-status'],
@@ -151,7 +171,94 @@ export function createAccountData(target, options = {}) {
         await request('/settings/reset', 'POST', {});
     }
 
-    return { load, completeSetup, saveSettings, resetAccount };
+    function databaseId(value) {
+        const id = String(value).split(':').pop();
+        if (!/^[1-9]\d*$/.test(id)) throw new Error('ID catatan tidak valid. Muat ulang data.');
+        return id;
+    }
+
+    const resources = {
+        transaction: '/transactions', wishlist: '/wishlists',
+        fixed: '/fixed-expenses', installment: '/installments',
+    };
+
+    async function mutate(route, method, payload) {
+        if (target.syncError) await load();
+        const data = await request(route, method, payload);
+        try {
+            await load();
+            return { data, refreshError: '' };
+        } catch (error) {
+            // The write succeeded. Never ask the caller to submit the same write again.
+            target.syncError = error.message;
+            return { data, refreshError: error.message };
+        }
+    }
+
+    async function saveRecord(kind, value) {
+        const resource = resources[kind];
+        if (!resource) throw new Error('Jenis catatan tidak dikenal.');
+        let payload;
+        if (kind === 'transaction') {
+            const match = /^(fixed|installment|wishlist):([1-9]\d*)$/.exec(value.obligationId || '');
+            if (!value.id && ['fixed', 'installment'].includes(match?.[1])) {
+                const paymentKind = match[1] === 'installment' ? 'installments' : 'fixed';
+                const row = target[paymentKind].find(item => item.id === value.obligationId);
+                if (!row || Number(value.amount) !== row.amount) {
+                    throw new Error('Nominal pembayaran harus sama dengan kewajiban per bulan.');
+                }
+                return payObligation(paymentKind, row, value);
+            }
+            payload = {
+                type: value.type, amount: Number(value.amount), category: value.category,
+                subcategory: value.subcategory || null, note: value.note || null,
+                transaction_date: value.date, payment_method: value.payment || 'Bank',
+                obligation_type: match?.[1] || null,
+                obligation_id: match ? Number(match[2]) : null,
+            };
+        } else {
+            payload = { name: value.name.trim(), amount: Number(value.amount) };
+            if (kind === 'installment') Object.assign(payload, {
+                remaining_months: Number(value.months), due_date: value.due,
+            });
+            if (kind === 'wishlist') Object.assign(payload, {
+                priority: value.priority, emoji: value.emoji, status: value.status,
+            });
+        }
+        const route = value.id ? `${resource}/${databaseId(value.id)}` : resource;
+        return mutate(route, value.id ? 'PUT' : 'POST', payload);
+    }
+
+    async function deleteRecord(kind, id) {
+        if (!resources[kind]) throw new Error('Jenis catatan tidak dikenal.');
+        return mutate(`${resources[kind]}/${databaseId(id)}`, 'DELETE');
+    }
+
+    async function payObligation(kind, row, values = {}) {
+        const payload = {
+            transaction_date: values.date || today(),
+            payment_method: values.payment || 'Bank',
+            note: values.note || `Pembayaran ${row.name}`,
+        };
+        if (kind === 'installments') {
+            return mutate(`/installments/${databaseId(row.id)}/pay`, 'POST', payload);
+        }
+        return mutate('/transactions', 'POST', {
+            ...payload, type: 'expense', amount: row.amount, category: 'Other',
+            obligation_type: 'fixed', obligation_id: Number(databaseId(row.id)),
+        });
+    }
+
+    async function purchaseWishlist(wish, date) {
+        return mutate(`/wishlists/${databaseId(wish.id)}/purchase`, 'POST', {
+            transaction_date: date, payment_method: 'Bank', category: 'Shopping',
+        });
+    }
+
+    return {
+        load, completeSetup, saveSettings, resetAccount,
+        saveRecord, deleteRecord, payObligation, purchaseWishlist,
+    };
 }
 
 export const account = createAccountData(state);
