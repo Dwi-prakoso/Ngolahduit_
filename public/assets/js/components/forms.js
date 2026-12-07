@@ -1,10 +1,10 @@
 import {
     state, today, escape, money, totals, financialStatus, purchaseImpact,
     expenseWarningRequired, acknowledgeExpenseWarning,
-} from './state.js';
+} from '../core/state.js';
 import { openModal, closeModal, confirm, runDialogAction } from './modal.js';
 import { toast } from './toast.js';
-import { account } from './account.js';
+import { account } from '../core/account.js';
 
 export function validate(root) {
     let first = null;

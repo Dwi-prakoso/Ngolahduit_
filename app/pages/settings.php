@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'Settings';
 $activePage = 'settings.php';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 pageTop('Make it yours.', 'A little setup. A lot more clarity.');
 ?>
 <form id="settings-form" novalidate>
@@ -43,4 +43,4 @@ pageTop('Make it yours.', 'A little setup. A lot more clarity.');
     </p>
     <?php actionButton('Reset all data', 'trash', 'destructive'); ?>
 </section>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'Wishlist';
 $activePage = 'wishlist.php';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 pageTop("Things you're chasing.", 'Needs, wants, dan mimpi kecil lo.', 'Add wishlist');
 ?>
 <div
@@ -27,4 +27,4 @@ pageTop("Things you're chasing.", 'Needs, wants, dan mimpi kecil lo.', 'Add wish
     'heart',
 ); ?>
 </div>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

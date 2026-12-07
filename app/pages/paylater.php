@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'PayLater';
 $activePage = 'paylater.php';
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/../includes/header.php';
 pageTop('Your PayLater.', 'Nggak ada kejutan. Semua kewajiban, kelihatan.', 'Add installment');
 ?>
 <section class="wide-summary neo-card">
@@ -16,4 +16,4 @@ pageTop('Your PayLater.', 'Nggak ada kejutan. Semua kewajiban, kelihatan.', 'Add
     'card',
 ); ?>
 </div>
-<?php require __DIR__ . '/includes/footer.php'; ?>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
