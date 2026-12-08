@@ -224,7 +224,7 @@ function confirmExpense(value, after, before, onSave, back) {
             <p>Pengeluaran ini mengurangi ruang spending lo bulan ini.</p>
             <div class="summary-line"><span>Sebelum</span><b>${money(before)}</b></div>
             <div class="summary-line"><span>Setelah transaksi</span><b>${money(after)}</b></div>
-            <p>Angka ini perkiraan. Server memvalidasi saldo sebelum menyimpan.</p></div>
+        </div>
             <div class="modal-footer">
                 <button type="button" class="neo-button outline" data-back>Back</button>
                 <button type="button" class="neo-button" data-save-anyway>Save anyway</button>

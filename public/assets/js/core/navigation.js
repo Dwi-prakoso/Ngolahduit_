@@ -12,7 +12,6 @@ export function pageUrl(page) {
     return url.href;
 }
 export async function navigate(url, push = true, replace = false) {
-    // Match the original app shell: every app page requires completed setup.
     const target = new URL(url, location.href);
     if (!state.setupComplete && target.searchParams.get('page') !== 'onboarding') {
         url = pageUrl('onboarding');
@@ -49,7 +48,6 @@ export async function navigate(url, push = true, replace = false) {
     } catch (error) {
         if (error.name !== 'AbortError') {
             toast('Halaman belum bisa dimuat. Coba lagi.');
-            // A failed history traversal must keep URL and visible page in agreement.
             if (!push) history.replaceState({}, '', pageUrl(document.body.dataset.page));
         }
         return false;

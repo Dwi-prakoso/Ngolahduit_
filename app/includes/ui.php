@@ -6,7 +6,6 @@ function pageUrl(string $page): string
     return in_array($name, ['index', 'dashboard'], true)
         ? 'index.php' : 'index.php?page=' . rawurlencode($name);
 }
-// Presentation helpers only: no persistence, financial calculations, or API calls.
 function e($value)
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');

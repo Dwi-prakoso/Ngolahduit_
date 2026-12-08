@@ -1,7 +1,5 @@
 import { state, today } from './state.js';
 
-// Translate the existing PHP API contract into the frontend's display state.
-// All updates happen after a successful response; no SQL or browser storage is used.
 export function createAccountData(target, options = {}) {
     const endpoint = options.endpoint || new URL('../../../api.php', import.meta.url);
     const send = options.fetch || globalThis.fetch.bind(globalThis);
@@ -130,8 +128,6 @@ export function createAccountData(target, options = {}) {
             || Number(warning) > 999999999999) {
             throw new Error('Isi Warning threshold dengan angka bulat minimal 0.');
         }
-        // The onboarding endpoint keeps the existing threshold. Save it first through
-        // Settings so setup is only marked complete after this preference is stored.
         await request('/settings', 'PUT', { warning_threshold: Number(warning) });
         const saved = await request('/onboarding', 'POST', {
             name: (draft['setup-name'] || '').trim(),
@@ -149,8 +145,6 @@ export function createAccountData(target, options = {}) {
         const next = profileState(saved?.profile);
         if (!next.setupComplete) throw new Error('Server belum menandai setup sebagai selesai.');
         Object.assign(target, next, { fixed: fixedRows(saved.fixed_expenses) });
-        // Keep the committed state even if a follow-up read fails. A retry only reads,
-        // so a successful onboarding POST is never repeated after a navigation failure.
         await load();
     }
 
@@ -189,7 +183,6 @@ export function createAccountData(target, options = {}) {
             await load();
             return { data, refreshError: '' };
         } catch (error) {
-            // The write succeeded. Never ask the caller to submit the same write again.
             target.syncError = error.message;
             return { data, refreshError: error.message };
         }

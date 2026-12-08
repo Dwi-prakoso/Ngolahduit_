@@ -315,8 +315,6 @@
   }
 }
 
-/* Keep the original five mobile destinations;
-   settings is in the header and transactions in the footer. */
 @media (max-width: 760px) {
   .mobile-nav {
     display: grid;
