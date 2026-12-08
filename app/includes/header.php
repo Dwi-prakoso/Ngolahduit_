@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/ui.php';
 
-// Version the complete module graph, so a refresh cannot mix old and new state code.
 $frontendImports = [];
 $publicDirectory = dirname(__DIR__, 2) . '/public';
 $frontendDirectory = $publicDirectory . '/assets/js';

@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-// Only these page names may be loaded; request values are never used as file paths.
 $pages = [
     'dashboard' => 'dashboard.php',
     'onboarding' => 'onboarding.php',
@@ -23,6 +22,5 @@ if (!is_string($page) || !isset($pages[$page])) {
     return;
 }
 
-// Preserve the page identifiers used by the existing frontend state and navigation.
 $currentPage = $page === 'dashboard' ? 'index.php' : $page . '.php';
 require dirname(__DIR__) . '/app/pages/' . $pages[$page];

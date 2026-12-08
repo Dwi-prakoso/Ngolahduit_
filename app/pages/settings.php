@@ -38,7 +38,7 @@ pageTop('Make it yours.', 'A little setup. A lot more clarity.');
 <section class="settings-section">
     <h2>Danger zone</h2>
     <p>
-        Reset menghapus catatan keuangan dan mengembalikan profil di database ke kondisi awal.
+        Reset menghapus catatan keuangan dan mengembalikan profil ke kondisi awal.
         Aksi ini hanya dijalankan setelah konfirmasi.
     </p>
     <?php actionButton('Reset all data', 'trash', 'destructive'); ?>

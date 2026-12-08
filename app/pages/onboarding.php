@@ -33,11 +33,6 @@ require __DIR__ . '/../includes/header.php';
             <br />
             <span class="marker">lu yang diatur budget</span>
         </h1>
-        <p class="welcome-copy">
-            Apalagi lu WNI
-            <br />
-            DESIL 10 LAGI WKWK T_T
-        </p>
         <a
             href="#setup-profile"
             class="neo-button start-button"
@@ -270,7 +265,6 @@ require __DIR__ . '/../includes/header.php';
             <p class="info-note" id="setup-warning-help">
                 Tentukan batas minimum Available to spend lo. Pop-up muncul pada pengeluaran
                 pertama saat dana di bawah batas ini, dan saat mulai negatif.
-                Bisa diubah nanti di Settings.
             </p>
             <div class="setup-summary neo-card">
                 <span class="eyebrow">YOUR SAFETY NET</span>

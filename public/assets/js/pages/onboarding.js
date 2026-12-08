@@ -141,13 +141,11 @@ export function initSetup(render) {
         if(target===0&&href!=='#main-content')return;e.preventDefault();
         if(link.closest('.setup-index')&&target>state.setupStep)return;
         if(target>state.setupStep&&state.setupStep){capture();const current=panels[state.setupStep-1];if(!finishPending(current))return;
-            // Optional obligation fields can be empty when no new row is being added.
             if(['setup-fixed','setup-paylater'].includes(current.id)){current.querySelectorAll('input').forEach(i=>i.required=false);}
             if(!validate(current))return;
         }
         capture();show(target);
     });
-    // Update obligation rows without losing the current setup step or draft inputs.
     document.addEventListener('demo:render',()=>{
         if(!main.isConnected)return;
         ['fixed','installments'].forEach((key,i)=>{const panel=panels[i===0?3:4];let list=panel.querySelector('[data-setup-items]');if(!list){list=document.createElement('div');list.dataset.setupItems='';panel.querySelector('.setup-subtitle').after(list);}list.replaceChildren(...state[key].map(item=>{const p=document.createElement('div');p.className='summary-line';const label=document.createElement('span');label.textContent=`${item.name} · ${money(item.amount)}`;const remove=document.createElement('button');remove.type='button';remove.className='neo-plain';remove.dataset.remove=key==='fixed'?'fixed':'installment';remove.dataset.id=item.id;remove.textContent='Hapus';remove.setAttribute('aria-label',`Hapus ${item.name}`);p.append(label,remove);return p;}));});

@@ -1,4 +1,3 @@
-// Display state loaded from the PHP API; changes are committed by account.js first.
 export const state = {
     transactions: [], wishlist: [], installments: [], fixed: [],
     profile: { name: '', status: 'Mahasiswa', goal: '' },
@@ -31,7 +30,6 @@ function writeExpenseWarning(value) {
         if (value) sessionStorage.setItem(expenseWarningKey, value);
         else sessionStorage.removeItem(expenseWarningKey);
     } catch {
-        // Keep the acknowledgement for this page when browser storage is unavailable.
     }
 }
 export function syncExpenseWarning(available) {

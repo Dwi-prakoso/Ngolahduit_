@@ -1,5 +1,3 @@
-/* Motion from the original frontend: hard-shadow press, 320ms page entry,
-   500ms number changes. Dialogs use native focus trapping and Escape support. */
 [hidden] { display: none !important; }
 .dialog-open { overflow: hidden; }
 .neo-button { transition: transform 150ms, box-shadow 150ms, background-color 180ms; }
